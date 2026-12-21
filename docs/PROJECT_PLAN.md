@@ -1,15 +1,15 @@
 # Project Plan
 
-- **Current Phase:** Phase 0 — Engineering Setup and Planning
-- **Next Task:** Connect GitHub remote and begin Phase 1 (Product Catalog)
+- **Current Phase:** Phase 2 — Users and Authentication
+- **Next Task:** Phase 2, Task 1 — User entity, repository, and password hashing
 
 ## Completed
 - [x] Phase 0, Task 1: Environment & Workspace Audit
 - [x] Phase 0, Task 2: Minimal Spring Boot Skeleton & Smoke Test
+- [x] Phase 0, Task 3: Initial Documentation & Git/GitHub Setup
+- [x] Phase 1: Core Backend and Product Catalog
 
 ## Pending Phases
-- [ ] Phase 0, Task 3: Initial Documentation & Git/GitHub Setup
-- [ ] Phase 1: Core Backend and Product Catalog
 - [ ] Phase 2: Users and Authentication
 - [ ] Phase 3: Shopping Cart
 - [ ] Phase 4: Inventory Management (Concurrency & Locking)

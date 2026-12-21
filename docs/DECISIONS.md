@@ -12,3 +12,10 @@
 - **Context:** Local environment has JDK 22 installed.
 - **Reason for Selection:** Java 21 is the current LTS supported by Spring Boot 3.4.x and aligns with our future Docker runtime (`eclipse-temurin:21-jre`).
 - **Consequences:** Avoids unnecessary local JDK downgrade while keeping production LTS compatibility.
+
+## ADR-003: Phase 1 Persistence & API Boundary Choices
+- **Decision:** Use `BigDecimal` (`NUMERIC(10,2)`) for monetary prices, disable `spring.jpa.open-in-view`, and use Java `record` DTOs instead of exposing `@Entity` classes in controllers.
+- **Context:** Building the Product Catalog REST API with PostgreSQL and Spring Data JPA.
+- **Alternatives Considered:** `double` for prices; leaving `open-in-view` enabled (Spring default); binding `Product` directly in `@RequestBody`.
+- **Reason for Selection:** `BigDecimal` avoids binary floating-point rounding errors; `open-in-view: false` prevents holding DB connections open during JSON serialization; DTOs prevent over-posting and decouple the API contract from the DB schema.
+- **Consequences:** Requires explicit DTO-to-entity mapping (`ProductResponse.from`) and ensures all DB queries complete inside `@Transactional` service methods.
