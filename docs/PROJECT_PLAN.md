@@ -1,16 +1,16 @@
 # Project Plan
 
-- **Current Phase:** Phase 2 — Users and Authentication
-- **Next Task:** Phase 2, Task 1 — User entity, repository, and password hashing
+- **Current Phase:** Phase 3 — Shopping Cart
+- **Next Task:** Phase 3, Task 1 — Cart and CartItem entities, repositories, and relationships
 
 ## Completed
 - [x] Phase 0, Task 1: Environment & Workspace Audit
 - [x] Phase 0, Task 2: Minimal Spring Boot Skeleton & Smoke Test
 - [x] Phase 0, Task 3: Initial Documentation & Git/GitHub Setup
 - [x] Phase 1: Core Backend and Product Catalog
+- [x] Phase 2: Users and Authentication
 
 ## Pending Phases
-- [ ] Phase 2: Users and Authentication
 - [ ] Phase 3: Shopping Cart
 - [ ] Phase 4: Inventory Management (Concurrency & Locking)
 - [ ] Phase 5: Order Management (State Machine & Idempotency)

@@ -21,3 +21,21 @@ Stores the product catalog.
 ### Indexes & Constraints
 - Primary key index on `products(id)`.
 - Unique constraint/index on `products(sku)`.
+
+---
+
+### `users`
+Stores registered user accounts and roles.
+
+| Column | Type | Constraints | Notes |
+| --- | --- | --- | --- |
+| `id` | `BIGINT` (`BIGSERIAL`) | `PRIMARY KEY` | Auto-generated (`GenerationType.IDENTITY`) |
+| `name` | `VARCHAR(100)` | `NOT NULL` | User display name |
+| `email` | `VARCHAR(150)` | `NOT NULL`, `UNIQUE` | Normalized lowercase email |
+| `password_hash` | `VARCHAR(100)` | `NOT NULL` | BCrypt salted hash (never plaintext) |
+| `role` | `VARCHAR(20)` | `NOT NULL` | `CUSTOMER` or `ADMIN` (`@Enumerated(EnumType.STRING)`) |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL` | Set on insert (`@PrePersist`) |
+
+### Indexes & Constraints (`users`)
+- Primary key index on `users(id)`.
+- Unique constraint/index on `users(email)`.

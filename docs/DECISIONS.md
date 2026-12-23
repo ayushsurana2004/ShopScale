@@ -19,3 +19,10 @@
 - **Alternatives Considered:** `double` for prices; leaving `open-in-view` enabled (Spring default); binding `Product` directly in `@RequestBody`.
 - **Reason for Selection:** `BigDecimal` avoids binary floating-point rounding errors; `open-in-view: false` prevents holding DB connections open during JSON serialization; DTOs prevent over-posting and decouple the API contract from the DB schema.
 - **Consequences:** Requires explicit DTO-to-entity mapping (`ProductResponse.from`) and ensures all DB queries complete inside `@Transactional` service methods.
+
+## ADR-004: Stateless JWT Authentication & Role-Based Access Control
+- **Decision:** Use stateless JWT (`Authorization: Bearer <token>`) signed with HMAC-SHA256 (`jjwt`), BCrypt password hashing, and route-level RBAC (`CUSTOMER` vs `ADMIN`) in `SecurityConfig`.
+- **Context:** Protecting admin catalog mutations while keeping the backend horizontally scalable without server-side session state.
+- **Alternatives Considered:** Server-side HTTP sessions (`JSESSIONID`), database-backed opaque tokens.
+- **Reason for Selection:** Stateless JWTs avoid session storage and DB lookups on every request; BCrypt provides salted one-way hashing. Public `/api/auth/register` always assigns `Role.CUSTOMER`.
+- **Consequences:** Role changes in PostgreSQL take effect on the next login (when a new JWT is issued). `/error` is permitted in `SecurityConfig` so Spring Boot's internal error dispatch does not mask `403` responses with `401`.

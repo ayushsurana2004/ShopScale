@@ -23,3 +23,19 @@
   - Why shouldn't you expose JPA `@Entity` classes directly in REST controllers?
   - Why use `BigDecimal` instead of `double` for prices?
   - What does `spring.jpa.open-in-view: false` prevent?
+
+## Phase 2 — Users & Authentication
+- **Implemented:**
+  - `User` entity (`users` table), `Role` enum (`CUSTOMER`, `ADMIN`), `UserRepository`.
+  - `BCryptPasswordEncoder` and stateless `SecurityFilterChain` in `SecurityConfig`.
+  - `JwtService`, `AuthService`, `AuthController` (`/api/auth/register`, `/api/auth/login`), and `401` handling in `GlobalExceptionHandler`.
+  - `JwtAuthenticationFilter` (`OncePerRequestFilter`) + RBAC rules on `/api/products/**`.
+- **Concepts Learned:**
+  - Authentication (`401`) vs. Authorization (`403`).
+  - One-way salted hashing (BCrypt) vs. two-way encryption, and why `user` is a reserved SQL keyword.
+  - JWT structure (`header.payload.signature`) — Base64 payload is readable by anyone, while the signature prevents tampering.
+  - Stateless filter chain (`SecurityContextHolder`), and why `/error` must be `permitAll()` in Spring Security 6 so `response.sendError(403)` isn't turned into `401`.
+- **Interview Questions to Answer:**
+  - Why do you need to re-login after updating a user's role in the database when using stateless JWTs?
+  - What is the difference between `401 Unauthorized` and `403 Forbidden`?
+  - Why do we return the same error message for unknown email and wrong password?

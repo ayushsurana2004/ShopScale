@@ -2,9 +2,54 @@
 
 Base URL: `http://localhost:8080`
 
+## Authentication (`/api/auth`)
+
+### 1. Register User
+- **Method & Path:** `POST /api/auth/register`
+- **Auth:** Public
+- **Status:** `201 Created`
+- **Request Body (`RegisterRequest`):**
+  ```json
+  {
+    "name": "Ayush",
+    "email": "ayush@example.com",
+    "password": "password123"
+  }
+  ```
+  - `name`: required, max 100 chars
+  - `email`: required, valid email, unique, max 150 chars
+  - `password`: required, 8–72 chars
+- **Response (`AuthResponse`):**
+  ```json
+  {
+    "token": "<jwt>",
+    "tokenType": "Bearer",
+    "userId": 1,
+    "name": "Ayush",
+    "email": "ayush@example.com",
+    "role": "CUSTOMER"
+  }
+  ```
+
+### 2. Login
+- **Method & Path:** `POST /api/auth/login`
+- **Auth:** Public
+- **Status:** `200 OK` (or `401 Unauthorized` on invalid email/password)
+- **Request Body (`LoginRequest`):**
+  ```json
+  {
+    "email": "ayush@example.com",
+    "password": "password123"
+  }
+  ```
+- **Response:** `AuthResponse`
+
+---
+
 ## Products (`/api/products`)
 
-All endpoints are currently public (authentication will be added in Phase 2).
+- `GET /api/products` and `GET /api/products/{id}` are **public**.
+- `POST`, `PUT`, and `DELETE` on `/api/products/**` require `Authorization: Bearer <token>` with role **`ADMIN`** (`401` if unauthenticated, `403` if `CUSTOMER`).
 
 ### 1. Create Product
 - **Method & Path:** `POST /api/products`
