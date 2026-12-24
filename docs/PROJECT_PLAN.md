@@ -1,7 +1,7 @@
 # Project Plan
 
-- **Current Phase:** Phase 3 — Shopping Cart
-- **Next Task:** Phase 3, Task 1 — Cart and CartItem entities, repositories, and relationships
+- **Current Phase:** Phase 4 — Inventory Management (Concurrency & Locking)
+- **Next Task:** Phase 4, Task 1 — Inventory entity, repository, and stock management APIs
 
 ## Completed
 - [x] Phase 0, Task 1: Environment & Workspace Audit
@@ -9,9 +9,9 @@
 - [x] Phase 0, Task 3: Initial Documentation & Git/GitHub Setup
 - [x] Phase 1: Core Backend and Product Catalog
 - [x] Phase 2: Users and Authentication
+- [x] Phase 3: Shopping Cart
 
 ## Pending Phases
-- [ ] Phase 3: Shopping Cart
 - [ ] Phase 4: Inventory Management (Concurrency & Locking)
 - [ ] Phase 5: Order Management (State Machine & Idempotency)
 - [ ] Phase 6: Payment Simulation

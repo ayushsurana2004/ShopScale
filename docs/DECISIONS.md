@@ -26,3 +26,10 @@
 - **Alternatives Considered:** Server-side HTTP sessions (`JSESSIONID`), database-backed opaque tokens.
 - **Reason for Selection:** Stateless JWTs avoid session storage and DB lookups on every request; BCrypt provides salted one-way hashing. Public `/api/auth/register` always assigns `Role.CUSTOMER`.
 - **Consequences:** Role changes in PostgreSQL take effect on the next login (when a new JWT is issued). `/error` is permitted in `SecurityConfig` so Spring Boot's internal error dispatch does not mask `403` responses with `401`.
+
+## ADR-005: Live Server-Side Cart Pricing & Single-Row-Per-Product Modeling
+- **Decision:** Do not store `price` in `cart_items`; calculate `subtotal` and `totalAmount` on the server from `Product.getPrice()`, and enforce `UNIQUE(cart_id, product_id)`.
+- **Context:** Building the shopping cart module (`Cart`, `CartItem`).
+- **Alternatives Considered:** Caching product price in `cart_items` or trusting client-submitted prices.
+- **Reason for Selection:** Carts are pre-checkout and must reflect live catalog prices and active status; trusting client prices is a security vulnerability. A unique constraint on `(cart_id, product_id)` prevents duplicate rows.
+- **Consequences:** `CartRepository.findByUserEmail` uses `@EntityGraph(attributePaths = {"items", "items.product"})` so `items` and `product` load in one query before the transaction closes (`open-in-view: false`).

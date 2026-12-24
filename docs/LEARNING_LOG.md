@@ -39,3 +39,18 @@
   - Why do you need to re-login after updating a user's role in the database when using stateless JWTs?
   - What is the difference between `401 Unauthorized` and `403 Forbidden`?
   - Why do we return the same error message for unknown email and wrong password?
+
+## Phase 3 — Shopping Cart
+- **Implemented:**
+  - `Cart` (`carts` table), `CartItem` (`cart_items` table), `CartRepository` with `@EntityGraph`.
+  - `AddCartItemRequest`, `UpdateCartItemRequest`, `CartItemResponse`, `CartResponse`, `CartService`, `CartController` (`/api/cart`).
+  - `IllegalArgumentException` → `400 Bad Request` handler in `GlobalExceptionHandler`.
+- **Concepts Learned:**
+  - One-to-One (`User` ↔ `Cart`), One-to-Many (`Cart` ↔ `CartItem`), and Many-to-One (`CartItem` ↔ `Product`) JPA relationships.
+  - `FetchType.LAZY` and `@EntityGraph` to avoid N+1 queries and `LazyInitializationException` with `open-in-view: false`.
+  - `orphanRemoval = true` for automatic `DELETE` when removing child entities from a collection.
+  - Preventing IDOR by reading user identity from `Authentication` (JWT) and calculating prices strictly on the server.
+- **Interview Questions to Answer:**
+  - Why shouldn't `cart_items` store a snapshot of the product price, whereas `order_items` should?
+  - What does `orphanRemoval = true` do in JPA?
+  - How does `Authentication` in a controller method prevent IDOR?

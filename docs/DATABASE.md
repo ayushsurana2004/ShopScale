@@ -39,3 +39,29 @@ Stores registered user accounts and roles.
 ### Indexes & Constraints (`users`)
 - Primary key index on `users(id)`.
 - Unique constraint/index on `users(email)`.
+
+---
+
+### `carts`
+Stores one shopping cart per user.
+
+| Column | Type | Constraints | Notes |
+| --- | --- | --- | --- |
+| `id` | `BIGINT` (`BIGSERIAL`) | `PRIMARY KEY` | Auto-generated (`GenerationType.IDENTITY`) |
+| `user_id` | `BIGINT` | `NOT NULL`, `UNIQUE`, `FK -> users(id)` | One-to-one owner |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL` | Set on insert (`@PrePersist`) |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL` | Updated on insert/update |
+
+### `cart_items`
+Stores line items inside a user's cart (prices are always computed live from `products`).
+
+| Column | Type | Constraints | Notes |
+| --- | --- | --- | --- |
+| `id` | `BIGINT` (`BIGSERIAL`) | `PRIMARY KEY` | Auto-generated (`GenerationType.IDENTITY`) |
+| `cart_id` | `BIGINT` | `NOT NULL`, `FK -> carts(id)` | Parent cart |
+| `product_id` | `BIGINT` | `NOT NULL`, `FK -> products(id)` | Referenced product |
+| `quantity` | `INTEGER` | `NOT NULL` | Item quantity (`>= 1`) |
+
+### Indexes & Constraints (`carts`, `cart_items`)
+- Unique constraint on `carts(user_id)`.
+- Unique constraint on `cart_items(cart_id, product_id)` (one row per product per cart).

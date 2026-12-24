@@ -51,6 +51,51 @@ Base URL: `http://localhost:8080`
 - `GET /api/products` and `GET /api/products/{id}` are **public**.
 - `POST`, `PUT`, and `DELETE` on `/api/products/**` require `Authorization: Bearer <token>` with role **`ADMIN`** (`401` if unauthenticated, `403` if `CUSTOMER`).
 
+---
+
+## Shopping Cart (`/api/cart`)
+
+All endpoints require `Authorization: Bearer <token>` (`401` if unauthenticated). The user is identified from the JWT.
+
+### 1. Get Cart
+- **Method & Path:** `GET /api/cart`
+- **Status:** `200 OK`
+- **Response (`CartResponse`):**
+  ```json
+  {
+    "cartId": 1,
+    "items": [
+      {
+        "productId": 2,
+        "productName": "Mechanical Keyboard",
+        "sku": "KB-100",
+        "unitPrice": 129.99,
+        "quantity": 2,
+        "subtotal": 259.98
+      }
+    ],
+    "totalItems": 2,
+    "totalAmount": 259.98
+  }
+  ```
+
+### 2. Add Item to Cart
+- **Method & Path:** `POST /api/cart/items`
+- **Status:** `200 OK` (or `404` if product missing, `400` if product inactive or invalid quantity)
+- **Request Body (`AddCartItemRequest`):** `{ "productId": 2, "quantity": 2 }`
+- **Response:** Updated `CartResponse`
+
+### 3. Update Item Quantity
+- **Method & Path:** `PUT /api/cart/items/{productId}`
+- **Status:** `200 OK`
+- **Request Body (`UpdateCartItemRequest`):** `{ "quantity": 3 }`
+- **Response:** Updated `CartResponse`
+
+### 4. Remove Item from Cart
+- **Method & Path:** `DELETE /api/cart/items/{productId}`
+- **Status:** `200 OK`
+- **Response:** Updated `CartResponse`
+
 ### 1. Create Product
 - **Method & Path:** `POST /api/products`
 - **Status:** `201 Created`
