@@ -65,3 +65,21 @@ Stores line items inside a user's cart (prices are always computed live from `pr
 ### Indexes & Constraints (`carts`, `cart_items`)
 - Unique constraint on `carts(user_id)`.
 - Unique constraint on `cart_items(cart_id, product_id)` (one row per product per cart).
+
+---
+
+### `inventories`
+Stores available and reserved stock per product, separated from `products` to isolate checkout row locks.
+
+| Column | Type | Constraints | Notes |
+| --- | --- | --- | --- |
+| `id` | `BIGINT` (`BIGSERIAL`) | `PRIMARY KEY` | Auto-generated (`GenerationType.IDENTITY`) |
+| `product_id` | `BIGINT` | `NOT NULL`, `UNIQUE`, `FK -> products(id)` | One-to-one with `products` |
+| `available_quantity` | `INTEGER` | `NOT NULL`, `CHECK (>= 0)` | Purchasable stock |
+| `reserved_quantity` | `INTEGER` | `NOT NULL`, `CHECK (>= 0)` | Stock held for in-progress orders |
+| `version` | `BIGINT` | `NOT NULL` | Optimistic lock version (`@Version`) |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL` | Last update timestamp |
+
+### Indexes & Constraints (`inventories`)
+- Unique constraint on `inventories(product_id)`.
+- Table `CHECK` constraint: `available_quantity >= 0 AND reserved_quantity >= 0`.

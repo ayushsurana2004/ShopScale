@@ -33,3 +33,10 @@
 - **Alternatives Considered:** Caching product price in `cart_items` or trusting client-submitted prices.
 - **Reason for Selection:** Carts are pre-checkout and must reflect live catalog prices and active status; trusting client prices is a security vulnerability. A unique constraint on `(cart_id, product_id)` prevents duplicate rows.
 - **Consequences:** `CartRepository.findByUserEmail` uses `@EntityGraph(attributePaths = {"items", "items.product"})` so `items` and `product` load in one query before the transaction closes (`open-in-view: false`).
+
+## ADR-006: Atomic Conditional SQL Updates for Inventory Concurrency
+- **Decision:** Separate `inventories` from `products` and perform stock reservation, release, and deduction using atomic conditional `UPDATE ... WHERE available_quantity >= :quantity` queries in `InventoryRepository`.
+- **Context:** Preventing overselling when concurrent requests attempt to buy the last available unit.
+- **Alternatives Considered:** Java-side check-then-update (unsafe race condition); pure `@Version` optimistic locking (high retry rate under contention).
+- **Reason for Selection:** PostgreSQL acquires a row-level lock for the `UPDATE`, evaluates the condition against the latest committed row, and returns `1` or `0` rows affected in a single round-trip without application-level retries.
+- **Consequences:** `InsufficientStockException` maps to `409 Conflict`. `@Modifying(clearAutomatically = true, flushAutomatically = true)` keeps Hibernate's persistence context synchronized.

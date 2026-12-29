@@ -1,7 +1,7 @@
 # Project Plan
 
-- **Current Phase:** Phase 4 — Inventory Management (Concurrency & Locking)
-- **Next Task:** Phase 4, Task 1 — Inventory entity, repository, and stock management APIs
+- **Current Phase:** Phase 5 — Order Management (State Machine & Idempotency)
+- **Next Task:** Phase 5, Task 1 — Order, OrderItem, OrderStatus, and Idempotency modeling
 
 ## Completed
 - [x] Phase 0, Task 1: Environment & Workspace Audit
@@ -10,9 +10,9 @@
 - [x] Phase 1: Core Backend and Product Catalog
 - [x] Phase 2: Users and Authentication
 - [x] Phase 3: Shopping Cart
+- [x] Phase 4: Inventory Management (Concurrency & Locking)
 
 ## Pending Phases
-- [ ] Phase 4: Inventory Management (Concurrency & Locking)
 - [ ] Phase 5: Order Management (State Machine & Idempotency)
 - [ ] Phase 6: Payment Simulation
 - [ ] Phase 7: Testing and Code Quality

@@ -96,6 +96,33 @@ All endpoints require `Authorization: Bearer <token>` (`401` if unauthenticated)
 - **Status:** `200 OK`
 - **Response:** Updated `CartResponse`
 
+---
+
+## Inventory (`/api/inventory`)
+
+### 1. Get Stock by Product ID
+- **Method & Path:** `GET /api/inventory/{productId}`
+- **Auth:** Public
+- **Status:** `200 OK` (or `404` if inventory record does not exist)
+- **Response (`InventoryResponse`):**
+  ```json
+  {
+    "productId": 2,
+    "availableQuantity": 10,
+    "reservedQuantity": 0,
+    "updatedAt": "2026-12-29T05:00:00Z"
+  }
+  ```
+
+### 2. Set Stock (Restock / Initialize)
+- **Method & Path:** `PUT /api/inventory/{productId}`
+- **Auth:** `ADMIN` role required (`401` if unauthenticated, `403` if `CUSTOMER`)
+- **Status:** `200 OK`
+- **Request Body (`SetStockRequest`):** `{ "availableQuantity": 10 }` (`>= 0`)
+- **Response:** `InventoryResponse`
+
+*(Stock reservation, release, and deduction are internal `InventoryService` operations invoked by `OrderService`, not public HTTP endpoints.)*
+
 ### 1. Create Product
 - **Method & Path:** `POST /api/products`
 - **Status:** `201 Created`

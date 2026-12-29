@@ -54,3 +54,18 @@
   - Why shouldn't `cart_items` store a snapshot of the product price, whereas `order_items` should?
   - What does `orphanRemoval = true` do in JPA?
   - How does `Authentication` in a controller method prevent IDOR?
+
+## Phase 4 — Inventory Management (Concurrency & Locking)
+- **Implemented:**
+  - `Inventory` (`inventories` table with `@Version` and `CHECK` constraints), `InventoryRepository`, `InventoryService`, `InventoryController`.
+  - Atomic conditional `UPDATE` queries (`reserveStock`, `releaseStock`, `deductReservedStock`) and `InsufficientStockException` (`409 Conflict`).
+  - `InventoryConcurrencyTest` using `ExecutorService` + `CountDownLatch` with 10 concurrent threads.
+- **Concepts Learned:**
+  - TOCTOU race conditions in naive read-then-write Java checks vs. atomic database `UPDATE ... WHERE`.
+  - `availableQuantity` vs. `reservedQuantity` lifecycle.
+  - Why `InventoryService.reserveStock` is an internal module method, not a public endpoint.
+  - Why `@Transactional` on a multi-threaded test hides uncommitted setup rows from worker threads.
+- **Interview Questions to Answer:**
+  - Why does `if (stock >= qty)` in Java fail under concurrency, and how does PostgreSQL's `UPDATE ... WHERE` solve it?
+  - When would you choose pessimistic locking (`SELECT ... FOR UPDATE`) vs. optimistic locking (`@Version`) vs. atomic conditional `UPDATE`?
+  - Why separate `inventories` from `products`?
