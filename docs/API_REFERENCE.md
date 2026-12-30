@@ -123,6 +123,38 @@ All endpoints require `Authorization: Bearer <token>` (`401` if unauthenticated)
 
 *(Stock reservation, release, and deduction are internal `InventoryService` operations invoked by `OrderService`, not public HTTP endpoints.)*
 
+---
+
+## Orders (`/api/orders`)
+
+All endpoints require `Authorization: Bearer <token>` (`401` if unauthenticated).
+
+### 1. Create Order (Checkout Cart)
+- **Method & Path:** `POST /api/orders`
+- **Headers:** `Idempotency-Key: <unique-key>` (required)
+- **Status:** `201 Created` (retrying with the same `Idempotency-Key` returns the existing order without duplicating stock reservation)
+- **Errors:** `400` if cart is empty or `Idempotency-Key` missing; `409` if insufficient stock.
+
+### 2. List My Orders
+- **Method & Path:** `GET /api/orders`
+- **Status:** `200 OK`
+- **Response:** JSON array of `OrderResponse` ordered newest first.
+
+### 3. Get Order by ID
+- **Method & Path:** `GET /api/orders/{id}`
+- **Status:** `200 OK` (`404` if not found or owned by another user)
+
+### 4. Cancel Order
+- **Method & Path:** `POST /api/orders/{id}/cancel`
+- **Status:** `200 OK` (`409` if invalid transition such as `SHIPPED`/`DELIVERED`/`CANCELLED`)
+- **Behavior:** Releases reserved stock back to `availableQuantity` when cancelled from a pre-confirmed state.
+
+### 5. Update Order Status (`ADMIN`)
+- **Method & Path:** `PATCH /api/orders/{id}/status`
+- **Auth:** `ADMIN` role required (`403` for `CUSTOMER`)
+- **Request Body (`UpdateOrderStatusRequest`):** `{ "status": "CONFIRMED" }`
+- **Status:** `200 OK` (`409` if invalid state transition)
+
 ### 1. Create Product
 - **Method & Path:** `POST /api/products`
 - **Status:** `201 Created`

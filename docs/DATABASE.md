@@ -83,3 +83,35 @@ Stores available and reserved stock per product, separated from `products` to is
 ### Indexes & Constraints (`inventories`)
 - Unique constraint on `inventories(product_id)`.
 - Table `CHECK` constraint: `available_quantity >= 0 AND reserved_quantity >= 0`.
+
+---
+
+### `orders`
+Stores customer orders with per-user idempotency keys and lifecycle status.
+
+| Column | Type | Constraints | Notes |
+| --- | --- | --- | --- |
+| `id` | `BIGINT` (`BIGSERIAL`) | `PRIMARY KEY` | Auto-generated (`GenerationType.IDENTITY`) |
+| `user_id` | `BIGINT` | `NOT NULL`, `FK -> users(id)` | Ordering customer |
+| `idempotency_key` | `VARCHAR(100)` | `NOT NULL` | Client-supplied key preventing duplicate orders |
+| `status` | `VARCHAR(30)` | `NOT NULL` | `OrderStatus` enum (`CREATED`, `CONFIRMED`, `CANCELLED`, etc.) |
+| `total_amount` | `NUMERIC(10,2)` | `NOT NULL` | Server-calculated order total |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL` | Order creation timestamp |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL` | Last status update timestamp |
+
+### `order_items`
+Stores immutable purchase-time snapshots of each ordered product.
+
+| Column | Type | Constraints | Notes |
+| --- | --- | --- | --- |
+| `id` | `BIGINT` (`BIGSERIAL`) | `PRIMARY KEY` | Auto-generated (`GenerationType.IDENTITY`) |
+| `order_id` | `BIGINT` | `NOT NULL`, `FK -> orders(id)` | Parent order |
+| `product_id` | `BIGINT` | `NOT NULL` | Referenced product ID |
+| `product_name` | `VARCHAR(150)` | `NOT NULL` | Snapshot of product name |
+| `sku` | `VARCHAR(64)` | `NOT NULL` | Snapshot of SKU |
+| `unit_price` | `NUMERIC(10,2)` | `NOT NULL` | Snapshot of unit price at purchase |
+| `quantity` | `INTEGER` | `NOT NULL` | Purchased quantity |
+| `subtotal` | `NUMERIC(10,2)` | `NOT NULL` | `unit_price * quantity` |
+
+### Indexes & Constraints (`orders`, `order_items`)
+- Unique constraint on `orders(user_id, idempotency_key)`.

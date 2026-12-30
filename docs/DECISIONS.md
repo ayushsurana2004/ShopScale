@@ -40,3 +40,10 @@
 - **Alternatives Considered:** Java-side check-then-update (unsafe race condition); pure `@Version` optimistic locking (high retry rate under contention).
 - **Reason for Selection:** PostgreSQL acquires a row-level lock for the `UPDATE`, evaluates the condition against the latest committed row, and returns `1` or `0` rows affected in a single round-trip without application-level retries.
 - **Consequences:** `InsufficientStockException` maps to `409 Conflict`. `@Modifying(clearAutomatically = true, flushAutomatically = true)` keeps Hibernate's persistence context synchronized.
+
+## ADR-007: Order State Machine, Price Snapshots & Per-User Idempotency Keys
+- **Decision:** Enforce legal transitions inside `OrderStatus.canTransitionTo()`, snapshot product fields in `order_items`, sort items by `productId` before reserving stock, and enforce `UNIQUE(user_id, idempotency_key)` on `orders`.
+- **Context:** Checkout spans inventory reservation, order creation, and cart clearing under concurrent requests and client retries.
+- **Alternatives Considered:** Unchecked status setters; referencing `products.price` dynamically; global `UNIQUE(idempotency_key)`.
+- **Reason for Selection:** Prevents invalid lifecycle jumps, preserves historical receipts if product prices change, prevents lock-ordering deadlocks across concurrent multi-item checkouts, and isolates idempotency keys per customer.
+- **Consequences:** `IllegalStateException` maps to `409 Conflict`; `POST /api/orders` requires an `Idempotency-Key` header.

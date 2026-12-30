@@ -69,3 +69,17 @@
   - Why does `if (stock >= qty)` in Java fail under concurrency, and how does PostgreSQL's `UPDATE ... WHERE` solve it?
   - When would you choose pessimistic locking (`SELECT ... FOR UPDATE`) vs. optimistic locking (`@Version`) vs. atomic conditional `UPDATE`?
   - Why separate `inventories` from `products`?
+
+## Phase 5 — Order Management (State Machine & Idempotency)
+- **Implemented:**
+  - `OrderStatus` state machine (`canTransitionTo`), `Order` (`orders`), `OrderItem` (`order_items`), `OrderRepository`.
+  - `OrderService` & `OrderController` (`/api/orders`, `/cancel`, `/status`), plus `IllegalStateException` → `409 Conflict` in `GlobalExceptionHandler`.
+- **Concepts Learned:**
+  - Idempotency keys scoped per user (`UNIQUE(user_id, idempotency_key)`) to safely handle network retries.
+  - Lock-ordering (`sorted(Comparator.comparing(productId))`) to prevent database deadlocks during multi-item checkout.
+  - Immutable `OrderItem` snapshots vs. live `CartItem` pricing.
+  - Transactional rollback across `inventories`, `orders`, and `carts` when any item lacks stock.
+- **Interview Questions to Answer:**
+  - How does an `Idempotency-Key` prevent duplicate orders when a client retries a timed-out request?
+  - Why do we sort items by `productId` before calling `reserveStock`?
+  - Why does `OrderItem` snapshot `unitPrice` while `CartItem` does not?
