@@ -155,6 +155,37 @@ All endpoints require `Authorization: Bearer <token>` (`401` if unauthenticated)
 - **Request Body (`UpdateOrderStatusRequest`):** `{ "status": "CONFIRMED" }`
 - **Status:** `200 OK` (`409` if invalid state transition)
 
+---
+
+## Payments (`/api/payments`)
+
+All endpoints require `Authorization: Bearer <token>` (`401` if unauthenticated).
+
+### 1. Process Payment (Simulated)
+- **Method & Path:** `POST /api/payments`
+- **Headers:** `Idempotency-Key: <unique-key>` (required)
+- **Request Body (`CreatePaymentRequest`):**
+  ```json
+  {
+    "orderId": 2,
+    "simulateFailure": false,
+    "failureReason": "Optional reason when simulateFailure is true"
+  }
+  ```
+- **Status:** `201 Created` (idempotent replay returns the existing `PaymentResponse`)
+- **Behavior:**
+  - `simulateFailure = false` → `Payment` = `SUCCEEDED`, `Order` = `CONFIRMED`, deducts reserved inventory.
+  - `simulateFailure = true` → `Payment` = `FAILED`, `Order` = `PAYMENT_FAILED`, keeps stock reserved for retry/cancellation.
+
+### 2. Refund Payment
+- **Method & Path:** `POST /api/payments/{id}/refund`
+- **Status:** `200 OK` (`409 Conflict` if payment is not `SUCCEEDED`)
+- **Behavior:** Marks `Payment` = `REFUNDED` and `Order` = `REFUNDED`.
+
+### 3. Get Payments for Order
+- **Method & Path:** `GET /api/payments/order/{orderId}`
+- **Status:** `200 OK` (newest attempt first)
+
 ### 1. Create Product
 - **Method & Path:** `POST /api/products`
 - **Status:** `201 Created`

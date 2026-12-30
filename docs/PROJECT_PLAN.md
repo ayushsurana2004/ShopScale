@@ -1,7 +1,7 @@
 # Project Plan
 
-- **Current Phase:** Phase 6 — Payment Simulation
-- **Next Task:** Phase 6, Task 1 — Payment entity, PaymentStatus, repository, and payment workflow
+- **Current Phase:** Phase 7 — Testing and Code Quality
+- **Next Task:** Phase 7, Task 1 — Unit & integration tests for Product, Cart, Order, and Payment
 
 ## Completed
 - [x] Phase 0, Task 1: Environment & Workspace Audit
@@ -12,9 +12,9 @@
 - [x] Phase 3: Shopping Cart
 - [x] Phase 4: Inventory Management (Concurrency & Locking)
 - [x] Phase 5: Order Management (State Machine & Idempotency)
+- [x] Phase 6: Payment Simulation
 
 ## Pending Phases
-- [ ] Phase 6: Payment Simulation
 - [ ] Phase 7: Testing and Code Quality
 - [ ] Phase 8: Redis and Caching
 - [ ] Phase 9: Asynchronous Processing (RabbitMQ)

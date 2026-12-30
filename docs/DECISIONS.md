@@ -47,3 +47,10 @@
 - **Alternatives Considered:** Unchecked status setters; referencing `products.price` dynamically; global `UNIQUE(idempotency_key)`.
 - **Reason for Selection:** Prevents invalid lifecycle jumps, preserves historical receipts if product prices change, prevents lock-ordering deadlocks across concurrent multi-item checkouts, and isolates idempotency keys per customer.
 - **Consequences:** `IllegalStateException` maps to `409 Conflict`; `POST /api/orders` requires an `Idempotency-Key` header.
+
+## ADR-008: Simulated Payment Lifecycle & Multi-Attempt Order-to-Payment Modeling
+- **Decision:** Model `Order` (1) → `Payment` (N) with `UNIQUE(order_id, idempotency_key)`, derive payment `amount` strictly from `order.getTotalAmount()`, and never store card details.
+- **Context:** Implementing payment initiation, failure simulation, retries, and refunds.
+- **Alternatives Considered:** 1-to-1 `Order`–`Payment` mapping; accepting `amount` in `CreatePaymentRequest`.
+- **Reason for Selection:** A 1-to-N relationship preserves an audit trail across failed attempts and retries; server-derived amounts prevent client tampering; omitting card data aligns with PCI-DSS principles.
+- **Consequences:** Network retries reuse the same `Idempotency-Key` safely; retrying after a `FAILED` payment uses a new `Idempotency-Key`.

@@ -83,3 +83,17 @@
   - How does an `Idempotency-Key` prevent duplicate orders when a client retries a timed-out request?
   - Why do we sort items by `productId` before calling `reserveStock`?
   - Why does `OrderItem` snapshot `unitPrice` while `CartItem` does not?
+
+## Phase 6 — Payment Simulation
+- **Implemented:**
+  - `PaymentStatus`, `Payment` (`payments` table with `UNIQUE(order_id, idempotency_key)`), `PaymentRepository`.
+  - `CreatePaymentRequest`, `PaymentResponse`, `PaymentService`, `PaymentController` (`/api/payments`, `/{id}/refund`, `/order/{orderId}`).
+- **Concepts Learned:**
+  - Why `Order` (1) → `Payment` (N) supports payment retries and audit history.
+  - PCI-DSS principle: never store raw card numbers/CVVs.
+  - Server-derived payment amounts and idempotent retry safety vs. retrying a failed payment with a new key.
+  - Keeping `Payment`, `Order`, and `Inventory` consistent inside one `@Transactional` boundary.
+- **Interview Questions to Answer:**
+  - Why didn't we accept `amount` in `CreatePaymentRequest`?
+  - What is the difference between retrying a timed-out request (same `Idempotency-Key`) and retrying a failed payment (new `Idempotency-Key`)?
+  - How does a real payment gateway (webhooks + async network timeouts) differ from our in-DB simulation?

@@ -115,3 +115,22 @@ Stores immutable purchase-time snapshots of each ordered product.
 
 ### Indexes & Constraints (`orders`, `order_items`)
 - Unique constraint on `orders(user_id, idempotency_key)`.
+
+---
+
+### `payments`
+Stores payment attempts and refunds for orders (never stores card numbers or CVVs).
+
+| Column | Type | Constraints | Notes |
+| --- | --- | --- | --- |
+| `id` | `BIGINT` (`BIGSERIAL`) | `PRIMARY KEY` | Auto-generated (`GenerationType.IDENTITY`) |
+| `order_id` | `BIGINT` | `NOT NULL`, `FK -> orders(id)` | Allows multiple attempts per order |
+| `idempotency_key` | `VARCHAR(100)` | `NOT NULL` | Prevents duplicate charges on retry |
+| `amount` | `NUMERIC(10,2)` | `NOT NULL` | Derived server-side from `orders.total_amount` |
+| `status` | `VARCHAR(20)` | `NOT NULL` | `INITIATED`, `SUCCEEDED`, `FAILED`, `REFUNDED` |
+| `failure_reason` | `VARCHAR(255)` | Nullable | Reason recorded when `FAILED` |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL` | Attempt timestamp |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL` | Last status update timestamp |
+
+### Indexes & Constraints (`payments`)
+- Unique constraint on `payments(order_id, idempotency_key)`.
