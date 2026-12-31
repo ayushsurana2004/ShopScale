@@ -1,7 +1,7 @@
 # Project Plan
 
-- **Current Phase:** Phase 8 — Redis and Caching
-- **Next Task:** Phase 8, Task 1 — Add Redis dependency, configure connection, and cache product reads
+- **Current Phase:** Phase 9 — Asynchronous Processing (RabbitMQ)
+- **Next Task:** Phase 9, Task 1 — Set up RabbitMQ and add spring-boot-starter-amqp
 
 ## Completed
 - [x] Phase 0, Task 1: Environment & Workspace Audit
@@ -14,9 +14,9 @@
 - [x] Phase 5: Order Management (State Machine & Idempotency)
 - [x] Phase 6: Payment Simulation
 - [x] Phase 7: Testing and Code Quality
+- [x] Phase 8: Redis and Caching
 
 ## Pending Phases
-- [ ] Phase 8: Redis and Caching
 - [ ] Phase 9: Asynchronous Processing (RabbitMQ)
 - [ ] Phase 10: Fault Tolerance and Reliability
 - [ ] Phase 11: Performance and Scalability (k6)

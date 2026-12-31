@@ -11,9 +11,11 @@ import java.util.List;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductCache productCache;
 
-    public ProductService(ProductRepository productRepository) {
+    public ProductService(ProductRepository productRepository, ProductCache productCache) {
         this.productRepository = productRepository;
+        this.productCache = productCache;
     }
 
     @Transactional
@@ -42,9 +44,14 @@ public class ProductService {
 
     @Transactional(readOnly = true)
     public ProductResponse getById(Long id) {
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
-        return ProductResponse.from(product);
+        return productCache.get(id)
+                .orElseGet(() -> {
+                    Product product = productRepository.findById(id)
+                            .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+                    ProductResponse response = ProductResponse.from(product);
+                    productCache.put(response);
+                    return response;
+                });
     }
 
     @Transactional
@@ -57,9 +64,8 @@ public class ProductService {
         product.setPrice(request.price());
         product.setActive(request.active());
 
-        // Inside @Transactional, JPA dirty-checking flushes changes automatically;
-        // calling save() explicitly is also fine and clear.
         Product updated = productRepository.save(product);
+        productCache.evict(id);
         return ProductResponse.from(updated);
     }
 
@@ -68,5 +74,6 @@ public class ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
         productRepository.delete(product);
+        productCache.evict(id);
     }
 }

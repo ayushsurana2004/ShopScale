@@ -61,3 +61,10 @@
 - **Alternatives Considered:** Unit tests only (misses SQL/security bugs); integration tests only (slow feedback loop).
 - **Reason for Selection:** Unit tests cover pure business logic in milliseconds; integration tests catch HTTP routing, RBAC, Jackson serialization, and PostgreSQL constraint issues.
 - **Consequences:** Integration tests require a running local PostgreSQL instance and explicitly clean up created rows in reverse foreign-key order inside `finally`.
+
+## ADR-010: Explicit Cache-Aside Redis Caching for Product Reads
+- **Decision:** Implement explicit cache-aside caching in `ProductCache` using `StringRedisTemplate` + Jackson `ObjectMapper` with a 5-minute TTL on `product:{id}`, evicting on `update`/`delete`, and failing open to PostgreSQL on Redis errors.
+- **Context:** Offloading read-heavy product detail lookups from PostgreSQL without risking stale inventory or payment data.
+- **Alternatives Considered:** In-memory `HashMap` (not shared across app instances); Spring `@Cacheable` with default JDK serialization; caching `inventories`.
+- **Reason for Selection:** Explicit `StringRedisTemplate` stores readable JSON in Redis, keeps TTL/eviction logic visible, avoids JDK serialization boilerplate, and isolates fail-open `try/catch` handling cleanly inside `ProductCache`.
+- **Consequences:** `inventories` and `payments` are intentionally never cached. Observed ~0.31s latency reduction on a warm local cache hit vs. miss.

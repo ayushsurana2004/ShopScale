@@ -10,6 +10,11 @@ spring:
       ddl-auto: update
     open-in-view: false
     show-sql: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
 
 server:
   port: 8080

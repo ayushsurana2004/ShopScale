@@ -111,3 +111,18 @@
   - When would you write a Mockito unit test vs. a `@SpringBootTest` + `MockMvc` integration test?
   - Why do integration tests delete child tables before parent tables in cleanup?
   - What is the risk of relying purely on code coverage percentage instead of testing real business behavior?
+
+## Phase 8 — Redis and Caching
+- **Implemented:**
+  - `spring-boot-starter-data-redis` and `spring.data.redis` config (`timeout: 2s`) in `pom.xml` and `application.yml`.
+  - `ProductCache` (`get`, `put`, `evict`, 5-minute TTL, fail-open fallback) wired into `ProductService` (`getById`, `update`, `delete`).
+  - Updated `ProductServiceTest` with `@Mock ProductCache`.
+- **Concepts Learned:**
+  - Cache-aside (lazy loading) pattern: check Redis → miss hits PostgreSQL → populate Redis with TTL → evict on write.
+  - Why a shared Redis server beats an in-memory `HashMap` across multiple app instances.
+  - Why `inventories` and `payments` must not be cached blindly.
+  - Fail-open resilience (graceful degradation to PostgreSQL if Redis fails) and cache stampede basics.
+- **Interview Questions to Answer:**
+  - Walk through what happens on a cache miss, cache hit, and product update in cache-aside.
+  - Why should a Redis outage slow down reads instead of returning `500`?
+  - What is a cache stampede, and how do teams prevent it?
