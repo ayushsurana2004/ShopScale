@@ -54,3 +54,10 @@
 - **Alternatives Considered:** 1-to-1 `Order`–`Payment` mapping; accepting `amount` in `CreatePaymentRequest`.
 - **Reason for Selection:** A 1-to-N relationship preserves an audit trail across failed attempts and retries; server-derived amounts prevent client tampering; omitting card data aligns with PCI-DSS principles.
 - **Consequences:** Network retries reuse the same `Idempotency-Key` safely; retrying after a `FAILED` payment uses a new `Idempotency-Key`.
+
+## ADR-009: Testing Pyramid (Mockito Unit Tests + MockMvc Integration Tests)
+- **Decision:** Pair fast, isolated Mockito unit tests (`OrderStatusTest`, `ProductServiceTest`, `CartServiceTest`) with full-stack integration tests (`InventoryConcurrencyTest`, `CheckoutFlowIntegrationTest` via `MockMvc` against PostgreSQL).
+- **Context:** Verifying business rules quickly while also proving security filters, SQL constraints, transactions, and concurrency locking work end-to-end.
+- **Alternatives Considered:** Unit tests only (misses SQL/security bugs); integration tests only (slow feedback loop).
+- **Reason for Selection:** Unit tests cover pure business logic in milliseconds; integration tests catch HTTP routing, RBAC, Jackson serialization, and PostgreSQL constraint issues.
+- **Consequences:** Integration tests require a running local PostgreSQL instance and explicitly clean up created rows in reverse foreign-key order inside `finally`.

@@ -97,3 +97,17 @@
   - Why didn't we accept `amount` in `CreatePaymentRequest`?
   - What is the difference between retrying a timed-out request (same `Idempotency-Key`) and retrying a failed payment (new `Idempotency-Key`)?
   - How does a real payment gateway (webhooks + async network timeouts) differ from our in-DB simulation?
+
+## Phase 7 — Testing and Code Quality
+- **Implemented:**
+  - Unit tests: `OrderStatusTest`, `ProductServiceTest`, `CartServiceTest` (JUnit 5 + Mockito).
+  - Full-stack HTTP integration test: `CheckoutFlowIntegrationTest` (`@SpringBootTest` + `@AutoConfigureMockMvc`).
+  - Existing concurrency integration test: `InventoryConcurrencyTest`.
+- **Concepts Learned:**
+  - The testing pyramid: fast isolated unit tests (`@Mock` / `@InjectMocks`) vs. end-to-end integration tests (`MockMvc` + real PostgreSQL).
+  - Reverse foreign-key cleanup order (`payments` → `orders` → `carts` → `inventories` → `products` → `users`) to keep tests repeatable without leaving orphan data.
+  - What `MockMvc` catches that Mockito cannot (Spring Security rules, JWT filter, HTTP headers/status codes, JSON serialization, real SQL).
+- **Interview Questions to Answer:**
+  - When would you write a Mockito unit test vs. a `@SpringBootTest` + `MockMvc` integration test?
+  - Why do integration tests delete child tables before parent tables in cleanup?
+  - What is the risk of relying purely on code coverage percentage instead of testing real business behavior?

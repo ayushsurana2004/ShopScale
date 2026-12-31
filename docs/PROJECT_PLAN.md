@@ -1,7 +1,7 @@
 # Project Plan
 
-- **Current Phase:** Phase 7 — Testing and Code Quality
-- **Next Task:** Phase 7, Task 1 — Unit & integration tests for Product, Cart, Order, and Payment
+- **Current Phase:** Phase 8 — Redis and Caching
+- **Next Task:** Phase 8, Task 1 — Add Redis dependency, configure connection, and cache product reads
 
 ## Completed
 - [x] Phase 0, Task 1: Environment & Workspace Audit
@@ -13,9 +13,9 @@
 - [x] Phase 4: Inventory Management (Concurrency & Locking)
 - [x] Phase 5: Order Management (State Machine & Idempotency)
 - [x] Phase 6: Payment Simulation
+- [x] Phase 7: Testing and Code Quality
 
 ## Pending Phases
-- [ ] Phase 7: Testing and Code Quality
 - [ ] Phase 8: Redis and Caching
 - [ ] Phase 9: Asynchronous Processing (RabbitMQ)
 - [ ] Phase 10: Fault Tolerance and Reliability
