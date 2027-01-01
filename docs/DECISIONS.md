@@ -75,3 +75,10 @@
 - **Alternatives Considered:** Sending notifications synchronously inside `PaymentService`; adding Kafka alongside RabbitMQ.
 - **Reason for Selection:** RabbitMQ handles work-queue notifications simply with built-in acknowledgments and DLQ routing. Failing open prevents broker outages from rolling back valid payments.
 - **Consequences:** Dual-write gap (DB commit succeeds, RabbitMQ publish fails) is accepted for now and will be addressed conceptually via the Transactional Outbox pattern in Phase 12.
+
+## ADR-012: Actuator Health Checks, Timeouts & Exponential Backoff Retries
+- **Decision:** Add `spring-boot-starter-actuator` (`/actuator/health`), set Hikari `connection-timeout: 3000`, enable RabbitMQ listener exponential backoff (`1s`, `2x`, max 3 attempts) with `default-requeue-rejected: false`, and add a catch-all `Exception` handler returning a generic `500`.
+- **Context:** Hardening ShopScale against DB, Redis, and RabbitMQ slowdowns/outages without adding heavy extra frameworks.
+- **Alternatives Considered:** Adding Resilience4j immediately; infinite message requeues.
+- **Reason for Selection:** Built-in Spring Boot controls cover health probing, fail-fast timeouts, safe error masking, and DLQ routing with minimal configuration.
+- **Consequences:** `/actuator/health` is public for load-balancer/container probes and reports `db`, `redis`, and `rabbit` status.

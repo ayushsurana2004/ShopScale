@@ -1,7 +1,7 @@
 # Project Plan
 
-- **Current Phase:** Phase 10 — Fault Tolerance and Reliability
-- **Next Task:** Phase 10, Task 1 — Add Spring Boot Actuator health checks, timeouts, and retry configuration
+- **Current Phase:** Phase 11 — Performance and Scalability (k6)
+- **Next Task:** Phase 11, Task 1 — Pagination, database indexes, and k6 load test script
 
 ## Completed
 - [x] Phase 0, Task 1: Environment & Workspace Audit
@@ -16,9 +16,9 @@
 - [x] Phase 7: Testing and Code Quality
 - [x] Phase 8: Redis and Caching
 - [x] Phase 9: Asynchronous Processing (RabbitMQ)
+- [x] Phase 10: Fault Tolerance and Reliability
 
 ## Pending Phases
-- [ ] Phase 10: Fault Tolerance and Reliability
 - [ ] Phase 11: Performance and Scalability (k6)
 - [ ] Phase 12: Distributed Systems and HLD
 - [ ] Phase 13: Docker and Deployment Readiness

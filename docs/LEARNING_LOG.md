@@ -139,3 +139,15 @@
 - **Interview Questions to Answer:**
   - What is a Dead-Letter Queue (DLQ) and why is it needed?
   - What happens if PostgreSQL commits a payment but RabbitMQ is down when publishing? (Transactional Outbox)
+
+## Phase 10 — Fault Tolerance and Reliability
+- **Implemented:**
+  - `spring-boot-starter-actuator` exposing `/actuator/health` (public in `SecurityConfig`).
+  - Hikari `connection-timeout: 3000` and RabbitMQ listener exponential backoff (`1s`, `2x`, 3 attempts, `default-requeue-rejected: false`).
+  - Catch-all `Exception` handler in `GlobalExceptionHandler` returning safe `500` JSON (no stack traces leaked).
+- **Concepts Learned:**
+  - Timeouts (fail fast instead of blocking all threads), exponential backoff (avoiding retry storms), and DLQ routing for poison messages.
+  - Health checks for PostgreSQL, Redis, and RabbitMQ.
+- **Interview Questions to Answer:**
+  - Why use exponential backoff instead of immediate retries?
+  - What happens to a message with `default-requeue-rejected: false` after max retries?
