@@ -164,3 +164,14 @@
 - **Interview Questions to Answer:**
   - Why is p95/p99 latency more useful than average latency?
   - Why do local `k6` benchmarks look much faster than real production traffic?
+
+## Phase 12 — Distributed Systems and HLD
+- **Implemented:** Updated `docs/ARCHITECTURE.md` with the real modular monolith diagram and HLD evolution guide (no premature microservice split).
+- **Concepts Learned:**
+  - Modular monolith vs. microservices and which modules extract first (`notification`, `product`, `payment`).
+  - CAP theorem (CP for inventory/payments vs. AP for cached catalog).
+  - Saga pattern with compensating transactions when transactions span multiple databases.
+  - Transactional Outbox pattern to solve the DB + RabbitMQ dual-write gap.
+- **Interview Questions to Answer:**
+  - What problem does the Transactional Outbox pattern solve?
+  - Why is a Saga needed instead of a single `@Transactional` method in microservices?
