@@ -17,6 +17,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.Index;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -26,7 +27,8 @@ import java.util.List;
 @Entity
 @Table(
         name = "orders",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "idempotency_key"})
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "idempotency_key"}),
+        indexes = @Index(name = "idx_orders_user_created", columnList = "user_id, created_at")
 )
 public class Order {
 

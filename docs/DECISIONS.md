@@ -82,3 +82,10 @@
 - **Alternatives Considered:** Adding Resilience4j immediately; infinite message requeues.
 - **Reason for Selection:** Built-in Spring Boot controls cover health probing, fail-fast timeouts, safe error masking, and DLQ routing with minimal configuration.
 - **Consequences:** `/actuator/health` is public for load-balancer/container probes and reports `db`, `redis`, and `rabbit` status.
+
+## ADR-013: Pagination, Targeted DB Indexes & HikariCP Pool Sizing
+- **Decision:** Paginate `GET /api/products` (`page`, `size` capped `1..100`), add indexes `idx_products_active` and `idx_orders_user_created`, and bound HikariCP (`maximum-pool-size: 20`, `minimum-idle: 5`).
+- **Context:** Preventing unbounded result sets, full-table scans, and connection exhaustion under load.
+- **Alternatives Considered:** Unbounded `List` responses; default HikariCP settings.
+- **Reason for Selection:** Pagination protects API/DB memory; indexes speed up active-catalog and per-user order history queries; bounded pools protect PostgreSQL during traffic spikes.
+- **Consequences:** `GET /api/products` now returns a Spring Data `Page` JSON object instead of a raw array.

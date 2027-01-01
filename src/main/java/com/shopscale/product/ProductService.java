@@ -4,8 +4,8 @@ import com.shopscale.common.DuplicateResourceException;
 import com.shopscale.common.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class ProductService {
@@ -34,13 +34,11 @@ public class ProductService {
         return ProductResponse.from(saved);
     }
 
-    @Transactional(readOnly = true)
-    public List<ProductResponse> getAllActive() {
-        return productRepository.findByActiveTrue()
-                .stream()
-                .map(ProductResponse::from)
-                .toList();
-    }
+      @Transactional(readOnly = true)
+    public Page<ProductResponse> getAllActive(Pageable pageable) {
+        return productRepository.findByActiveTrue(pageable)
+              .map(ProductResponse::from);
+  }
 
     @Transactional(readOnly = true)
     public ProductResponse getById(Long id) {

@@ -151,3 +151,16 @@
 - **Interview Questions to Answer:**
   - Why use exponential backoff instead of immediate retries?
   - What happens to a message with `default-requeue-rejected: false` after max retries?
+
+## Phase 11 — Performance and Scalability (k6)
+- **Implemented:**
+  - Pagination on `GET /api/products` (`size` clamped `1..100`).
+  - Indexes `idx_products_active` on `products(active)` and `idx_orders_user_created` on `orders(user_id, created_at)`.
+  - HikariCP sizing (`maximum-pool-size: 20`, `minimum-idle: 5`).
+  - k6 load test script at `loadtest/product.js` (up to 100 VUs, 2m10s over 5 stages).
+- **Concepts Learned:**
+  - Why unbounded `SELECT *` endpoints fail at scale and why `size` must be capped.
+  - Reading k6 metrics: RPS, avg vs. p50/p95/p99 tail latency, and error rate.
+- **Interview Questions to Answer:**
+  - Why is p95/p99 latency more useful than average latency?
+  - Why do local `k6` benchmarks look much faster than real production traffic?
