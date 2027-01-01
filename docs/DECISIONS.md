@@ -68,3 +68,10 @@
 - **Alternatives Considered:** In-memory `HashMap` (not shared across app instances); Spring `@Cacheable` with default JDK serialization; caching `inventories`.
 - **Reason for Selection:** Explicit `StringRedisTemplate` stores readable JSON in Redis, keeps TTL/eviction logic visible, avoids JDK serialization boilerplate, and isolates fail-open `try/catch` handling cleanly inside `ProductCache`.
 - **Consequences:** `inventories` and `payments` are intentionally never cached. Observed ~0.31s latency reduction on a warm local cache hit vs. miss.
+
+## ADR-011: Async Order Confirmation Notifications via RabbitMQ + DLQ
+- **Decision:** Publish `OrderConfirmedEvent` messages to a durable RabbitMQ exchange/queue (`order.events` → `order.confirmed.queue`) with a dead-letter queue (`order.confirmed.dlq`) and JSON serialization. Fail open in `OrderNotificationProducer`.
+- **Context:** Decoupling slow/unreliable email notifications from the synchronous `POST /api/payments` response.
+- **Alternatives Considered:** Sending notifications synchronously inside `PaymentService`; adding Kafka alongside RabbitMQ.
+- **Reason for Selection:** RabbitMQ handles work-queue notifications simply with built-in acknowledgments and DLQ routing. Failing open prevents broker outages from rolling back valid payments.
+- **Consequences:** Dual-write gap (DB commit succeeds, RabbitMQ publish fails) is accepted for now and will be addressed conceptually via the Transactional Outbox pattern in Phase 12.

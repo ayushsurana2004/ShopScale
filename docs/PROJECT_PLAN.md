@@ -1,7 +1,7 @@
 # Project Plan
 
-- **Current Phase:** Phase 9 — Asynchronous Processing (RabbitMQ)
-- **Next Task:** Phase 9, Task 1 — Set up RabbitMQ and add spring-boot-starter-amqp
+- **Current Phase:** Phase 10 — Fault Tolerance and Reliability
+- **Next Task:** Phase 10, Task 1 — Add Spring Boot Actuator health checks, timeouts, and retry configuration
 
 ## Completed
 - [x] Phase 0, Task 1: Environment & Workspace Audit
@@ -15,9 +15,9 @@
 - [x] Phase 6: Payment Simulation
 - [x] Phase 7: Testing and Code Quality
 - [x] Phase 8: Redis and Caching
+- [x] Phase 9: Asynchronous Processing (RabbitMQ)
 
 ## Pending Phases
-- [ ] Phase 9: Asynchronous Processing (RabbitMQ)
 - [ ] Phase 10: Fault Tolerance and Reliability
 - [ ] Phase 11: Performance and Scalability (k6)
 - [ ] Phase 12: Distributed Systems and HLD

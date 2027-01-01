@@ -6,6 +6,8 @@ import com.shopscale.order.Order;
 import com.shopscale.order.OrderItem;
 import com.shopscale.order.OrderRepository;
 import com.shopscale.order.OrderStatus;
+import com.shopscale.notification.OrderConfirmedEvent;
+import com.shopscale.notification.OrderNotificationProducer;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,14 +21,16 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final OrderRepository orderRepository;
     private final InventoryService inventoryService;
+    private final OrderNotificationProducer orderNotificationProducer;
 
     public PaymentService(
             PaymentRepository paymentRepository,
             OrderRepository orderRepository,
-            InventoryService inventoryService) {
+            InventoryService inventoryService,OrderNotificationProducer orderNotificationProducer) {
         this.paymentRepository = paymentRepository;
         this.orderRepository = orderRepository;
         this.inventoryService = inventoryService;
+        this.orderNotificationProducer=orderNotificationProducer;
     }
 
     @Transactional
@@ -70,6 +74,15 @@ public class PaymentService {
 
         orderRepository.save(order);
         Payment saved = paymentRepository.save(payment);
+        if (!request.simulateFailure()) {
+            orderNotificationProducer.publishOrderConfirmed(
+                new OrderConfirmedEvent(
+                    order.getId(), 
+                    userEmail, 
+                    order.getTotalAmount()
+                )
+            );
+        }
         return PaymentResponse.from(saved);
     }
 

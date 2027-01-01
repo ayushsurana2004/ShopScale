@@ -126,3 +126,16 @@
   - Walk through what happens on a cache miss, cache hit, and product update in cache-aside.
   - Why should a Redis outage slow down reads instead of returning `500`?
   - What is a cache stampede, and how do teams prevent it?
+
+## Phase 9 — Asynchronous Processing (RabbitMQ)
+- **Implemented:**
+  - `spring-boot-starter-amqp` and `spring.rabbitmq` config (`connection-timeout: 2s`).
+  - `OrderConfirmedEvent`, `RabbitConfig` (durable exchange, queue, DLQ, JSON converter), `OrderNotificationProducer` (fail-open), `OrderNotificationConsumer` (`@RabbitListener`).
+  - Wired into `PaymentService.processPayment` when payment succeeds.
+- **Concepts Learned:**
+  - Sync vs. async processing: faster API responses and failure isolation.
+  - Producer → Exchange → Queue → Consumer flow and Dead-Letter Queues (DLQ).
+  - Why broker publish failures should not roll back a succeeded payment.
+- **Interview Questions to Answer:**
+  - What is a Dead-Letter Queue (DLQ) and why is it needed?
+  - What happens if PostgreSQL commits a payment but RabbitMQ is down when publishing? (Transactional Outbox)
