@@ -1,0 +1,7 @@
+.git
+.gitignore
+target
+docs
+loadtest
+README.md
+.env

@@ -175,3 +175,12 @@
 - **Interview Questions to Answer:**
   - What problem does the Transactional Outbox pattern solve?
   - Why is a Saga needed instead of a single `@Transactional` method in microservices?
+
+## Phase 13 — Docker and Deployment Readiness
+- **Implemented:** Multi-stage `Dockerfile`, `.dockerignore`, `.env.example`, and `docker-compose.yml` (`postgres`, `redis`, `rabbitmq`, `app` with health checks and persistent volume).
+- **Concepts Learned:**
+  - Multi-stage Docker builds (smaller runtime images without build tools/source).
+  - Container networking by service name, persistent volumes, health checks, and env-based secrets.
+- **Interview Questions to Answer:**
+  - Why use a multi-stage `Dockerfile` instead of shipping Maven inside the runtime image?
+  - Why do we mount a named volume for PostgreSQL data in `docker-compose.yml`?

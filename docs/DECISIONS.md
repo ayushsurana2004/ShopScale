@@ -89,3 +89,10 @@
 - **Alternatives Considered:** Unbounded `List` responses; default HikariCP settings.
 - **Reason for Selection:** Pagination protects API/DB memory; indexes speed up active-catalog and per-user order history queries; bounded pools protect PostgreSQL during traffic spikes.
 - **Consequences:** `GET /api/products` now returns a Spring Data `Page` JSON object instead of a raw array.
+
+## ADR-014: Multi-Stage Docker Build & Docker Compose Orchestration
+- **Decision:** Package ShopScale using a multi-stage `Dockerfile` (`maven:3.9-eclipse-temurin-21` → `eclipse-temurin:21-jre-alpine`) and run PostgreSQL, Redis, RabbitMQ, and the app together via `docker-compose.yml` with health checks and named volumes.
+- **Context:** Providing reproducible local setup and deployment-ready packaging without manual service installation.
+- **Alternatives Considered:** Single-stage Docker image containing Maven/source; manual local installs only.
+- **Reason for Selection:** Multi-stage builds produce a smaller, safer runtime image; `depends_on` health checks ensure dependencies are ready before the app boots; `.env.example` documents required env vars without committing secrets.
+- **Consequences:** Anyone can boot the full stack with `docker compose up --build -d`.
